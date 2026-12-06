@@ -179,6 +179,9 @@ const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 56 56" aria-hidden=
   const applySize = () => { document.body.style.fontSize = sizes[sizeIdx] + "px"; };
   applySize();
 
+  // ภาพพื้นหลังเฉพาะบทที่ 1 (สุโขทัย)
+  if (page === "lesson1.html") document.body.classList.add("bg-sukhothai");
+
   // จำบทที่เรียนล่าสุด
   if (/^(lesson\d|activities|pretest|posttest)\.html$/.test(page)) storeSet("ayt-last", page);
 
@@ -283,4 +286,32 @@ const BRAND_MARK = `<svg width="30" height="30" viewBox="0 0 56 56" aria-hidden=
     }), { threshold: 0.6 });
     els.forEach(b => io.observe(b));
   }
+})();
+
+/* แคปซูลเวลา: บอกว่าบทนี้ย้อนเวลากลับไปปีไหน (นับถอยหลังจากปีปัจจุบัน) */
+(function () {
+  const ERA = {
+    "lesson1.html": [1867, "ก่อนสถาปนาอยุธยา"],
+    "lesson2.html": [1893, "สถาปนากรุงศรีอยุธยา"],
+    "lesson3.html": [1893, "ปฐมกษัตริย์แห่งอยุธยา"],
+    "lesson4.html": [1893, "ทำเลเกาะเมือง 3 แม่น้ำ"],
+    "lesson5.html": [2310, "ปลายสมัยอยุธยา"],
+    "intro.html": [1893, "อยุธยา ราชธานี 417 ปี"],
+    "activities.html": [1893, "ภารกิจนักประวัติศาสตร์"]
+  };
+  const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
+  const e = ERA[page], main = document.querySelector("main");
+  if (!e || !main) return;
+  const now = new Date().getFullYear() + 543, [year, label] = e;
+  const cap = document.createElement("div");
+  cap.className = "timecap";
+  cap.innerHTML = `<span class="timecap-dial" aria-hidden="true"></span>
+    <span><small>ย้อนเวลาสู่ · ${label}</small><b>พ.ศ. <span class="tc-year">${year}</span></b></span>
+    <span class="ago">${now - year} ปีที่แล้ว</span>`;
+  main.prepend(cap);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = cap.querySelector(".tc-year"), t0 = performance.now(), dur = 1400;
+  const tick = t => { const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(now - (now - year) * ease); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
 })();
